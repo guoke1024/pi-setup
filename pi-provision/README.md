@@ -1,7 +1,7 @@
 # Pi Setup — 树莓派断电触发热点配网
 
 给目前仍靠网线直连电脑的树莓派加一个“手机/电脑连热点→填 WiFi→树莓派自动连上”的配网功能。
-不重烧系统、不碰原有 WiFi 配置（如 校园网），只新增一个开机计数器 + 按需启动的热点/网页。
+不重烧系统、不碰原有 WiFi 配置，只新增一个开机计数器 + 按需启动的热点/网页。
 
 ## 工作原理
 
@@ -15,14 +15,17 @@
 
 ## 安装（在电脑上执行，走现有网线 SSH）
 
+在项目根目录执行（把 `<用户名>`、`<树莓派IP>` 换成你自己的）：
+
 ```powershell
-cd D:\projects\pi-setup
-scp -r .\pi-provision pi@192.168.137.16:/tmp/
-ssh -t pi@192.168.137.16 "sudo bash /tmp/pi-provision/install.sh"
+scp -r .\pi-provision <用户名>@<树莓派IP>:/tmp/
+ssh -t <用户名>@<树莓派IP> "sudo bash /tmp/pi-provision/install.sh"
 ```
 
+也可以先在项目根目录 `tar -czf pi-provision.tar.gz pi-provision` 打成压缩包再传（见根 README）。
+
 脚本会把程序装到 `/opt/pi-setup`，配置在 `/etc/pi-setup`，计数在 `/var/lib/pi-setup`，
-并启用 `pi-setup-early.service`、`pi-setup-boot.service` 两个开机服务。安装结束时屏幕会打印热点名（例如 `PiSetup-EC07`）。
+并启用 `pi-setup-early.service`、`pi-setup-boot.service` 两个开机服务。安装结束时屏幕会打印热点名（形如 `PiSetup-XXXX`，后四位取自 wlan0 MAC）。
 
 > 安装过程会短暂执行 `systemctl stop pi-setup-ap/portal`，但这两个服务此时并未运行；网线 SSH 不受影响。
 
@@ -73,7 +76,7 @@ sudo bash /tmp/pi-provision/uninstall.sh
 ## 已知限制
 
 - 只支持 WPA2-PSK（`wpa-psk`）或开放 WiFi；纯 WPA3 或企业认证 WiFi 不在范围内。
-- 只负责让树莓派连上 WiFi 链路，不处理需要网页登录的校园网门户（如 校园网）。
+- 只负责让树莓派连上 WiFi 链路，不处理需要网页登录的校园网门户。
 - 热点是开放网络，仅用于配网；配网成功后会自动关闭。
 - 依赖 NetworkManager + `dnsmasq-base`（安装脚本缺少时会用 apt 安装；需要树莓派能联网或本地缓存里有包）。
 - 目前只在板载 `wlan0` 上验证。

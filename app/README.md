@@ -11,12 +11,14 @@
 
 ## 使用
 
-打开应用 → 填树莓派的 IP（网线直连电脑时一般是 `192.168.137.16`；已连 WiFi 时用 TreePi 的 WiFi IP）→ 填 Linux 用户名和密码 → 连接。
+打开应用 → 填树莓派的 IP（网线直连共享网络时一般是 `192.168.137.x`；已连 WiFi 时用树莓派的 WiFi IP）→ 填 Linux 用户名和密码 → 连接。
 
 ## 构建
 
+在项目根目录执行：
+
 ```powershell
-cd D:\projects\pi-setup\app
+cd app
 flutter pub get
 flutter analyze
 flutter test
@@ -24,16 +26,16 @@ flutter build apk --release       # build\app\outputs\flutter-apk\app-release.ap
 flutter build windows --release   # build\windows\x64\runner\Release\pi_setup_app.exe
 ```
 
-注意：Android Gradle 插件和 Windows 的 Flutter 工具在**含非 ASCII 字符的项目路径**下会报错（本仓库在 `D:\projects\` 下）。构建时建一个纯英文目录链接再从那里构建：
+注意：Android Gradle 插件和 Windows 的 Flutter 工具在**含非 ASCII 字符的项目路径**下会报错。把项目放在纯英文路径（如 `D:\projects\pi-setup`），或者建一个纯英文目录链接再从那里构建：
 
 ```powershell
-cmd /c mklink /J D:\pi-setup-link "D:\projects\pi-setup"
-cd D:\pi-setup-link\app
+cmd /c mklink /J D:\pi-setup-link "<项目所在目录>"
+cd /d D:\pi-setup-link\app
 flutter build windows --release
 flutter build apk --release
 ```
 
-首次构建需要联网：Gradle 缓存到 `GRADLE_USER_HOME`（`E:\gradle-home`）、Dart 包缓存到 `PUB_CACHE`（`E:\pub-cache`）。
+首次构建需要联网下载依赖。Gradle 缓存位置由 `GRADLE_USER_HOME` 决定，Dart 包缓存由 `PUB_CACHE` 决定（默认都在 C 盘用户目录下，可自行改到其他盘）。
 
 ## 目录
 

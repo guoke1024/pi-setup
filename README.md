@@ -10,18 +10,31 @@
 | `pi-provision/` | 树莓派端程序：开机计数、热点/网页门户、systemd 服务、安装/卸载脚本（详细说明见 `pi-provision/README.md`） |
 | `app/` | Windows / Android 控制界面（Flutter）：通过 SSH 查看状态、开关配网热点、安装 / 卸载配网程序（说明见 `app/README.md`） |
 
-构建产物 `pi-provision.tar.gz`（由 `pi-provision/` 打包）不纳入版本管理，需要时用 `tar -czf pi-provision.tar.gz pi-provision/` 重新生成。
+构建产物 `pi-provision.tar.gz`（由 `pi-provision/` 打包）不纳入版本管理，需要时用 `tar -czf pi-provision.tar.gz pi-provision/` 重新生成（见下面“安装”）。
 
 ## 安装（在电脑上执行）
 
+压缩包 `pi-provision.tar.gz` 是打包产物，仓库里不直接带。在项目根目录执行（Windows 10+ 自带 `tar`，macOS / Linux 一样）：
+
 ```powershell
-cd D:\projects\pi-setup
 tar -czf pi-provision.tar.gz pi-provision
-scp .\pi-provision.tar.gz pi@192.168.137.16:/tmp/
-ssh -t pi@192.168.137.16 "rm -rf /tmp/pi-provision && tar -xzf /tmp/pi-provision.tar.gz -C /tmp && sudo bash /tmp/pi-provision/install.sh"
 ```
 
-也可以直接 `scp -r .\pi-provision pi@192.168.137.16:/tmp/` 再 `sudo bash /tmp/pi-provision/install.sh`。
+再传到树莓派执行安装（把 `<用户名>`、`<树莓派IP>` 换成你自己的）：
+
+```powershell
+scp .\pi-provision.tar.gz <用户名>@<树莓派IP>:/tmp/
+ssh -t <用户名>@<树莓派IP> "rm -rf /tmp/pi-provision && tar -xzf /tmp/pi-provision.tar.gz -C /tmp && sudo bash /tmp/pi-provision/install.sh"
+```
+
+也可以不打包，直接传源码目录：
+
+```powershell
+scp -r .\pi-provision <用户名>@<树莓派IP>:/tmp/
+ssh -t <用户名>@<树莓派IP> "sudo bash /tmp/pi-provision/install.sh"
+```
+
+更省事的方式：用桌面 / 手机客户端（`app/`）连接树莓派后点“安装 / 修复配网程序”，客户端已内置压缩包（`app/assets/pi-provision.tar.gz`），不需要手动生成或拷贝。
 
 ## 触发配网热点
 
