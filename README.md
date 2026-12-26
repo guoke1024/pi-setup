@@ -8,7 +8,7 @@
 | 路径 | 内容 |
 |------|------|
 | `pi-provision/` | 树莓派端程序：开机计数、热点/网页门户、systemd 服务、安装/卸载脚本（详细说明见 `pi-provision/README.md`） |
-| `app/` | Windows / Android 控制界面（Flutter，规划中） |
+| `app/` | Windows / Android 控制界面（Flutter）：通过 SSH 查看状态、开关配网热点、安装 / 卸载配网程序（说明见 `app/README.md`） |
 
 构建产物 `pi-provision.tar.gz`（由 `pi-provision/` 打包）不纳入版本管理，需要时用 `tar -czf pi-provision.tar.gz pi-provision/` 重新生成。
 
@@ -36,7 +36,8 @@ ssh -t pi@192.168.137.16 "rm -rf /tmp/pi-provision && tar -xzf /tmp/pi-provision
 
 - [x] 树莓派端断电触发配网（安装、热点、网页门户、连 WiFi、失败重试）——已实测通过
 - [x] 通过 WiFi 用 SSH 登录验证（`wlan0:connected:pi-setup-wifi`，计数归零）
-- [ ] Flutter Windows + Android 控制界面（规划中）
+- [x] Flutter Windows + Android 控制界面（v0.2.0：SSH 连接、设备概览、配网页面、设置）
+- [ ] 用控制台应用对真实树莓派做一轮完整回归（启动 / 关闭热点、安装 / 卸载配网程序、重启）
 
 ## 已知限制
 
