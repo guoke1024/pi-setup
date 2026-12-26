@@ -12,7 +12,25 @@
 
 构建产物 `pi-provision.tar.gz`（由 `pi-provision/` 打包）不纳入版本管理，需要时用 `tar -czf pi-provision.tar.gz pi-provision/` 重新生成（见下面“安装”）。
 
-## 安装（在电脑上执行）
+## 安装
+
+### 方式一：一行命令（GitHub Release，推荐）
+
+在树莓派上（已联网、能 SSH / 有终端）执行：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/guoke1024/pi-setup/main/get.sh | sudo bash
+```
+
+脚本会从最新 Release 下载 `pi-provision.tar.gz`、按 `SHA256SUMS` 校验、解压并运行 `install.sh`。
+也可以先把脚本下载下来再跑：`curl -fsSLO https://raw.githubusercontent.com/guoke1024/pi-setup/main/get.sh && sudo bash get.sh`。
+Release 页面里同时附带 Windows / Android 客户端压缩包，可以直接下载。
+
+### 方式二：客户端一键安装
+
+用桌面 / 手机客户端（`app/`）连接树莓派后点“安装 / 修复配网程序”，客户端已内置压缩包（`app/assets/pi-provision.tar.gz`），不需要手动生成或拷贝。
+
+### 方式三：手动 scp（在电脑上执行）
 
 压缩包 `pi-provision.tar.gz` 是打包产物，仓库里不直接带。在项目根目录执行（Windows 10+ 自带 `tar`，macOS / Linux 一样）：
 
@@ -33,8 +51,6 @@ ssh -t <用户名>@<树莓派IP> "rm -rf /tmp/pi-provision && tar -xzf /tmp/pi-p
 scp -r .\pi-provision <用户名>@<树莓派IP>:/tmp/
 ssh -t <用户名>@<树莓派IP> "sudo bash /tmp/pi-provision/install.sh"
 ```
-
-更省事的方式：用桌面 / 手机客户端（`app/`）连接树莓派后点“安装 / 修复配网程序”，客户端已内置压缩包（`app/assets/pi-provision.tar.gz`），不需要手动生成或拷贝。
 
 ## 触发配网热点
 
