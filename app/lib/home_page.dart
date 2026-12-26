@@ -875,8 +875,9 @@ class _HomePageState extends State<HomePage> {
                         _kvRowLite('门户服务', _serviceLabel(prov['portal'])),
                         const SizedBox(height: 8),
                         Text(
-                          '断电触发：上电 → 等绿色指示灯开始闪烁后再等 10–15 秒 → 拔电；这样重复两次，'
-                          '第三次上电等约 20–30 秒就会开出热点。正常开机 40 秒以上会把计数清零。',
+                          '无网络自动开热点：开机后 60 秒内连不上任何 WiFi / 有线网络，会自动开出热点。\n'
+                          '手动触发（已连网时重新配网）：上电 → 等绿灯开始闪烁后再等约 10 秒 → 拔电；重复两次，'
+                          '第三次上电等约 15–20 秒。正常开机约 42 秒后计数清零。',
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall
@@ -1021,7 +1022,7 @@ class _HomePageState extends State<HomePage> {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Pi Setup 控制台 v0.2.0\n\n'
+                      'Pi Setup 控制台 v0.2.3\n\n'
                       '通过 SSH 管理树莓派上的配网程序（pi-provision）：查看状态、开关配网热点、安装或卸载配网脚本。\n\n'
                       '配网成功后树莓派会自动连接新 WiFi 并关闭热点；之后手机 / 电脑和树莓派连在同一个 WiFi 下就能再次用本应用连接。',
                       style: Theme.of(context).textTheme.bodyMedium,
