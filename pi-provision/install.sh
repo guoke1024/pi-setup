@@ -31,7 +31,12 @@ else
 fi
 
 echo "[3/5] 复制程序文件…"
-systemctl stop pi-setup-ap.service pi-setup-portal.service 2>/dev/null || true
+# 如果当前正通过配网热点连接，停掉它会断开当前 SSH；这种情况先保留，重启后生效
+if nmcli -t -f NAME connection show --active 2>/dev/null | grep -qx 'pi-setup-ap'; then
+  echo "当前通过配网热点连接：保留热点服务运行，重启树莓派后新代码生效。"
+else
+  systemctl stop pi-setup-ap.service pi-setup-portal.service 2>/dev/null || true
+fi
 install -d -m 755 "$APP_DIR" "$CONF_DIR" "$STATE_DIR" "$NM_DNS_DIR"
 install -m 644 "$SRC_DIR/common.py" "$SRC_DIR/count_boot.py" "$SRC_DIR/boot.py" \
                "$SRC_DIR/ap_up.py" "$SRC_DIR/ap_down.py" "$SRC_DIR/portal.py" \
@@ -67,9 +72,8 @@ chmod 644 "$STATE_DIR/count"
 : > "$STATE_DIR/history.log"
 chmod 644 "$STATE_DIR/history.log"
 
-# 清理旧的配网连接配置
-nmcli connection delete pi-setup-ap >/dev/null 2>&1 || true
-nmcli connection delete pi-setup-wifi >/dev/null 2>&1 || true
+# 不要删除 pi-setup-wifi：它可能正是树莓派当前连着的 WiFi（配网门户创建的连接），
+# 删掉会立即断网。pi-setup-ap 由 ap_up.py 每次启动热点时自行删除重建，这里也不动它。
 
 echo "[4/5] 启用开机服务…"
 systemctl daemon-reload
