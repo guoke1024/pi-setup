@@ -1,0 +1,45 @@
+# Pi Setup
+
+给树莓派加一个“手机/电脑连热点 → 填 WiFi → 树莓派自动连上”的配网工具。
+不重烧系统、不动原有 WiFi 配置：断电重启触发（连续两次快速上电断电，第三次上电自动开热点），连上开放热点 `PiSetup-XXXX` 后在浏览器里填 WiFi 名称和密码即可。
+
+## 目录结构
+
+| 路径 | 内容 |
+|------|------|
+| `pi-provision/` | 树莓派端程序：开机计数、热点/网页门户、systemd 服务、安装/卸载脚本（详细说明见 `pi-provision/README.md`） |
+| `app/` | Windows / Android 控制界面（Flutter，规划中） |
+
+构建产物 `pi-provision.tar.gz`（由 `pi-provision/` 打包）不纳入版本管理，需要时用 `tar -czf pi-provision.tar.gz pi-provision/` 重新生成。
+
+## 安装（在电脑上执行）
+
+```powershell
+cd D:\projects\pi-setup
+tar -czf pi-provision.tar.gz pi-provision
+scp .\pi-provision.tar.gz pi@192.168.137.16:/tmp/
+ssh -t pi@192.168.137.16 "rm -rf /tmp/pi-provision && tar -xzf /tmp/pi-provision.tar.gz -C /tmp && sudo bash /tmp/pi-provision/install.sh"
+```
+
+也可以直接 `scp -r .\pi-provision pi@192.168.137.16:/tmp/` 再 `sudo bash /tmp/pi-provision/install.sh`。
+
+## 触发配网热点
+
+让树莓派正常开机 40 秒以上（计数归零）后：
+
+1. 断电，上电；**等绿色指示灯开始闪烁后**再数 10–15 秒，拔电。
+2. 再上电，同样等绿灯闪烁后数 10–15 秒，拔电。
+3. 第三次上电，等约 20–30 秒，手机/电脑连接热点 `PiSetup-XXXX`（安装时打印的名称）。
+4. 浏览器打开 `http://192.168.4.1/`，填写要连的 WiFi 名称和密码，点“连接并保存”。成功后树莓派重启并自动连上新 WiFi。
+
+## 当前状态
+
+- [x] 树莓派端断电触发配网（安装、热点、网页门户、连 WiFi、失败重试）——已实测通过
+- [x] 通过 WiFi 用 SSH 登录验证（`wlan0:connected:pi-setup-wifi`，计数归零）
+- [ ] Flutter Windows + Android 控制界面（规划中）
+
+## 已知限制
+
+- 只支持 WPA2-PSK 或开放 WiFi；WPA3 纯模式、企业认证 WiFi、网页认证校园网门户不支持。
+- 热点仅用于配网，配网成功后自动关闭。
+- 依赖 NetworkManager 与 `dnsmasq-base`；目前只在板载 `wlan0` 上验证。

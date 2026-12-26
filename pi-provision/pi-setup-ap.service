@@ -1,0 +1,12 @@
+[Unit]
+Description=Pi Setup provisioning access point
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/pi-setup/ap_up.py
+ExecStop=/usr/bin/python3 /opt/pi-setup/ap_down.py
+TimeoutStartSec=60
+TimeoutStopSec=30

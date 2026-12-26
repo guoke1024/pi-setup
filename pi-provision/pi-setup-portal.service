@@ -1,0 +1,10 @@
+[Unit]
+Description=Pi Setup captive portal
+After=pi-setup-ap.service
+Wants=pi-setup-ap.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/pi-setup/portal.py
+Restart=always
+RestartSec=2

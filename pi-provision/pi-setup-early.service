@@ -1,0 +1,15 @@
+[Unit]
+Description=Pi Setup boot counter
+DefaultDependencies=no
+After=local-fs.target systemd-remount-fs.service
+Before=sysinit.target
+ConditionPathExists=/var/lib/pi-setup
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/pi-setup/count_boot.py
+TimeoutStartSec=10
+
+[Install]
+WantedBy=sysinit.target

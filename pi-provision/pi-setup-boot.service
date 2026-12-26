@@ -1,0 +1,12 @@
+[Unit]
+Description=Pi Setup boot decision
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/pi-setup/boot.py
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

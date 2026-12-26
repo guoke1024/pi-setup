@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>树莓派配网</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+         background:#eef4ef; color:#1e2b22; }
+  .card { width:100%; max-width:420px; background:#fff; border-radius:18px; padding:26px 22px 20px;
+          box-shadow:0 12px 32px rgba(22,60,35,.12); }
+  .logo { text-align:center; font-size:40px; line-height:1; }
+  h1 { margin:10px 0 4px; text-align:center; font-size:22px; }
+  .sub { margin:0 0 12px; text-align:center; color:#5c6f63; font-size:14px; }
+  .ap { margin:0 0 18px; text-align:center; font-size:13px; color:#4c5e53; }
+  .ap b { color:#1f5e38; }
+  label.field-label { display:block; margin:14px 0 6px; font-size:13px; font-weight:600; color:#33453a; }
+  input[type=text], input[type=password] { width:100%; padding:12px 13px; font-size:16px;
+      border:1.5px solid #cfdbd2; border-radius:11px; outline:none; background:#fbfcfb; }
+  input[type=text]:focus, input[type=password]:focus { border-color:#2f8f4e; background:#fff; }
+  .chk { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:14px; color:#425247; }
+  .chk input { width:18px; height:18px; }
+  button { width:100%; margin-top:20px; padding:13px; font-size:16px; font-weight:700; color:#fff;
+           background:#2f8f4e; border:0; border-radius:12px; cursor:pointer; }
+  button:disabled { background:#9cc7aa; cursor:default; }
+  .msg { margin-top:14px; min-height:22px; text-align:center; font-size:14px; line-height:1.55; word-break:break-word; }
+  .msg.ok { color:#1f7a3d; font-weight:700; }
+  .msg.err { color:#b3261e; }
+  .hint { margin:16px 0 0; text-align:center; font-size:12px; line-height:1.6; color:#87968c; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🍓</div>
+  <h1>树莓派配网</h1>
+  <p class="sub">输入要连接的 WiFi，保存后树莓派会自动连接</p>
+  <p class="ap">当前热点：<b id="apssid">读取中…</b></p>
+  <form id="form" autocomplete="off">
+    <label class="field-label" for="ssid">WiFi 名称（SSID）</label>
+    <input id="ssid" type="text" maxlength="64" placeholder="例如：MyHomeWiFi" required>
+    <label class="field-label" for="password">密码</label>
+    <input id="password" type="password" maxlength="64" placeholder="无密码可留空">
+    <label class="chk"><input id="hidden" type="checkbox"> 隐藏网络（不广播名称）</label>
+    <button id="btn" type="submit">连接并保存</button>
+  </form>
+  <div id="msg" class="msg"></div>
+  <p class="hint">连接过程中热点会短暂消失，这是正常现象。<br>成功后树莓派会自动重启并连上你填写的 WiFi。</p>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var btn = $('btn'), msg = $('msg'), ssid = $('ssid'), pwd = $('password'), hidden = $('hidden');
+  var timer = null, finished = false;
+
+  function setMsg(text, kind) {
+    msg.textContent = text || '';
+    msg.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+  function stopPoll() { if (timer) { clearInterval(timer); timer = null; } }
+  function startPoll() { if (!timer) timer = setInterval(poll, 1500); }
+
+  function apply(s) {
+    if (s.ap_ssid) $('apssid').textContent = s.ap_ssid;
+    if (s.ssid && !ssid.value) ssid.value = s.ssid;
+    if (s.state === 'connecting') {
+      btn.disabled = true;
+      setMsg(s.message || '正在连接，请稍候…');
+      startPoll();
+    } else if (s.state === 'success') {
+      finished = true;
+      stopPoll();
+      btn.disabled = true;
+      setMsg(s.message || '已连接，树莓派将自动重启…', 'ok');
+    } else if (s.state === 'failed') {
+      stopPoll();
+      btn.disabled = false;
+      setMsg(s.message || '连接失败，请重试', 'err');
+    }
+  }
+
+  function poll() {
+    fetch('/api/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
+      if (!finished) apply(s);
+    }).catch(function () {
+      if (!finished) setMsg('正在切换，热点可能短暂消失，请稍候…');
+    });
+  }
+
+  fetch('/api/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(apply).catch(function () {});
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = ssid.value;
+    if (!v.trim()) { setMsg('请输入 WiFi 名称', 'err'); return; }
+    btn.disabled = true;
+    setMsg('正在提交…');
+    startPoll();
+    fetch('/api/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ssid: v, password: pwd.value, hidden: hidden.checked })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok === false) { stopPoll(); btn.disabled = false; setMsg(j.error || '提交失败', 'err'); }
+      else { setMsg('正在切换 WiFi，热点可能短暂消失，请稍候…'); }
+    }).catch(function () {
+      setMsg('正在切换 WiFi，热点可能短暂消失，请稍候…');
+    });
+  });
+})();
+</script>
+</body>
+</html>
